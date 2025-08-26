@@ -1,0 +1,38 @@
+export const TIME_CARDS = [
+	{
+		id: 1,
+		date: '2025 January 31',
+		clock_in: '09:10 AM',
+		clock_out: '06:30 PM',
+		employee_name: 'Ajay Sharvesh',
+		details: 'Details',
+		total_hours: '9.20 hours',
+	},
+	{
+		id: 2,
+		date: '2025 January 15',
+		clock_in: '09:10 AM',
+		clock_out: '06:30 PM',
+		employee_name: 'Ajay Sharvesh',
+		details: 'Details',
+		total_hours: '9.20 hours',
+	},
+	{
+		id: 3,
+		date: '2024 December 28',
+		clock_in: '09:10 AM',
+		clock_out: '06:30 PM',
+		employee_name: 'Ajay Sharvesh',
+		details: 'Details',
+		total_hours: '9.20 hours',
+	},
+	{
+		id: 4,
+		date: '2024 December 01',
+		clock_in: '09:10 AM',
+		clock_out: '06:30 PM',
+		employee_name: 'Ajay Sharvesh',
+		details: 'Details',
+		total_hours: '9.20 hours',
+	},
+];

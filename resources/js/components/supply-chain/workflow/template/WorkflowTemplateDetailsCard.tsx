@@ -1,0 +1,88 @@
+import { Button } from '@/components/ui';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowTopRightOnSquareIcon } from '@heroicons/react/16/solid';
+import React, { useState } from 'react';
+
+export function WorkflowTemplateDetailsCard() {
+	const [showDetails, setShowDetails] = useState(true);
+
+	return (
+		<div className='mt-3 rounded-lg border bg-gray-100 p-3'>
+			<div className='flex items-start justify-between'>
+				<div className='pl-2'>
+					<div className='text-base font-bold'>Workflow Template Details</div>
+					<div className='mt-1 text-sm font-medium text-gray-500'>
+						View workflow template details with steps added below
+					</div>
+				</div>
+				<Button variant={'outline'} className={'bg-white'} onClick={() => setShowDetails(prev => !prev)}>
+					{showDetails ? 'Hide' : 'Show'}{' '}
+					<span>{showDetails ? <ChevronUp size={16} /> : <ChevronDown size={16} />}</span>
+				</Button>
+			</div>
+
+			{showDetails && (
+				<div className='mx-auto mt-4 grid grid-cols-1 gap-y-px overflow-hidden rounded-lg border bg-gray-900/5'>
+					<div className='bg-white'>
+						<dl className='mx-auto grid grid-cols-1 gap-px bg-gray-900/5 sm:grid-cols-2 lg:grid-cols-4'>
+							<div className='flex flex-wrap items-baseline justify-between gap-x-4 bg-white px-6 py-4'>
+								<dt className='text-sm/6 font-medium text-gray-500'>Workflow Template No</dt>
+								<dd className='my-1 w-full flex-none text-sm font-medium text-gray-900'>
+									WFT-101010
+								</dd>
+							</div>
+
+							<div className='flex flex-wrap items-baseline justify-between gap-x-4 bg-white px-6 py-4'>
+								<dt className='text-sm/6 font-medium text-gray-500'>Workflow Template Title</dt>
+								<dd className='my-1 w-full flex-none text-sm font-medium text-gray-900'>
+									Workflow Template for Material Request Approval
+								</dd>
+							</div>
+
+							<div className='flex flex-wrap items-baseline justify-between gap-x-4 bg-white px-6 py-4'>
+								<dt className='text-sm/6 font-medium text-gray-500'>Tool</dt>
+								<dd className='my-1 w-full flex-none text-sm font-medium text-gray-900'>
+									Material Request
+								</dd>
+							</div>
+
+							<div className='flex flex-wrap items-baseline justify-between gap-x-4 bg-white px-6 py-4'>
+								<dt className='text-sm/6 font-medium text-gray-500'>Linked Projects</dt>
+								<dd className='my-1 flex w-full flex-none cursor-pointer text-sm font-medium text-gray-900 underline'>
+									3 of 10 Projects
+									<ArrowTopRightOnSquareIcon className={'my-auto ml-2 h-4 w-4'} />
+								</dd>
+							</div>
+
+							<div className='flex flex-wrap items-baseline justify-between gap-x-4 bg-white px-6 py-4'>
+								<dt className='text-sm/6 font-medium text-gray-500'>Created Date</dt>
+								<dd className='my-1 w-full flex-none text-sm font-medium text-gray-900'>
+									20 July 2025 - 11:00 AM
+								</dd>
+							</div>
+
+							<div className='flex flex-wrap items-baseline justify-between gap-x-4 bg-white px-6 py-4'>
+								<dt className='text-sm/6 font-medium text-gray-500'>Created By</dt>
+								<dd className='my-1 w-full flex-none text-sm font-medium text-gray-900'>
+									Aravind Kumar
+								</dd>
+							</div>
+							<div className='flex flex-wrap items-baseline justify-between gap-x-4 bg-white px-6 py-4'>
+								<dt className='text-sm/6 font-medium text-gray-500'>Last Modified Date</dt>
+								<dd className='my-1 w-full flex-none text-sm font-medium text-gray-900'>
+									20 July 2025 - 11:00 AM
+								</dd>
+							</div>
+							<div className='flex flex-wrap items-baseline justify-between gap-x-4 bg-white px-6 py-4'>
+								<dt className='text-sm/6 font-medium text-gray-500'>Last Modified By</dt>
+								<dd className='my-1 w-full flex-none text-sm font-medium text-gray-900'>
+									Aravind Kumar
+								</dd>
+							</div>
+						</dl>
+					</div>
+				</div>
+			)}
+		</div>
+	);
+}

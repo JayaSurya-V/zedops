@@ -1,0 +1,26 @@
+export const CUSTOMERS = [
+	{
+		id: 1,
+		name: 'Canada Electrical Project',
+		email: 'canada@electrical.com',
+		phone: '987654321',
+		addressLine: '3/212, North Toronto',
+		city: 'Downtown',
+		state: 'Ottawa',
+		postalCode: '876543',
+		country: 'Canada',
+		employeeType: 'customer',
+	},
+	{
+		id: 1,
+		name: 'ABC Real Estate PVT',
+		email: 'realestate@abc.com',
+		phone: '987654321',
+		addressLine: '3/212, North Toronto',
+		city: 'Downtown',
+		state: 'Ottawa',
+		postalCode: '876543',
+		country: 'Canada',
+		employeeType: 'customer',
+	},
+];

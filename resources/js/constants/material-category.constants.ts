@@ -1,0 +1,20 @@
+export const MATERIAL_CATEGORY = [
+	{ code: "MAT-001", value: "cement", label: "Cement & Concrete" },
+	{ code: "MAT-002", value: "steel", label: "Steel & Rebar" },
+	{ code: "MAT-003", value: "brick", label: "Bricks & Blocks" },
+	{ code: "MAT-004", value: "sand", label: "Sand & Aggregates" },
+	{ code: "MAT-005", value: "wood", label: "Timber & Plywood" },
+	{ code: "MAT-006", value: "glass", label: "Glass & Glazing" },
+	{ code: "MAT-007", value: "plumbing", label: "Plumbing Materials" },
+	{ code: "MAT-008", value: "electrical", label: "Electrical Supplies" },
+	{ code: "MAT-009", value: "tiles", label: "Tiles & Flooring" },
+	{ code: "MAT-010", value: "paint", label: "Paints & Finishes" },
+	{ code: "MAT-011", value: "roofing", label: "Roofing Materials" },
+	{ code: "MAT-012", value: "doors_windows", label: "Doors & Windows" },
+	{ code: "MAT-013", value: "fasteners", label: "Fasteners & Fixings" },
+	{ code: "MAT-014", value: "safety", label: "Safety Equipment" },
+	{ code: "MAT-015", value: "adhesives", label: "Adhesives & Sealants" },
+	{ code: "MAT-016", value: "hardware", label: "Hardware & Fittings" },
+	{ code: "MAT-017", value: "insulation", label: "Insulation Materials" },
+];
+
