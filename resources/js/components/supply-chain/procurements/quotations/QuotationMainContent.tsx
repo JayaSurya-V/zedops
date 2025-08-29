@@ -9,6 +9,7 @@ export function QuotationMainContent() {
 	const [openQuoteDialog, setOpenQuoteDialog] = useState(false);
 	const [selectedQuote, setSelectedQuote] = useState<string | null>(null);
 	const [showForm, setShowForm] = useState(false);
+	const [isViewMode, setViewMode] = useState(false);
 
 	const getQuotations = async () => {
 		try {
@@ -36,10 +37,11 @@ export function QuotationMainContent() {
 
 						<div className='my-auto'>
 							{!showForm ? (
-								<Button variant={'default'} size={'sm'} onClick={() => setShowForm(true)}>
-									<PlusIcon className='h-4 w-4' />
-									Add Quotation
-								</Button>
+								// <Button variant={'default'} size={'sm'} onClick={() => setShowForm(true)}>
+								// 	<PlusIcon className='h-4 w-4' />
+								// 	Add Quotation
+								// </Button>
+								<></>
 							) : (
 								<Button variant={'default'} size={'sm'} onClick={() => setShowForm(false)}>
 									<XIcon className='h-4 w-4' />
@@ -55,10 +57,12 @@ export function QuotationMainContent() {
 								setSelectedQuote(id);
 								setOpenQuoteDialog(true);
 							}}
+							setShowForm={setShowForm}
+							setViewMode={setViewMode}
 						/>
 					)}
 
-					{showForm && <CreateEditQuotationForm />}
+					{showForm && <CreateEditQuotationForm selectedQuote={selectedQuote} isViewMode={isViewMode} />}
 				</div>
 			</div>
 		</div>

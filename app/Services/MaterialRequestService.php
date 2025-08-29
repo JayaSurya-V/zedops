@@ -98,7 +98,6 @@ class MaterialRequestService
 	public function handleUpdateMaterialRequest($request, $id)
 	{
 		$rules = [
-			'request_id' => 'sometimes|nullable|string|unique:material_requests,request_id,' . $id,
 			'title' => 'sometimes|nullable|string|max:255',
 			'project_id' => 'sometimes|nullable|exists:projects,id',
 			'due_date' => 'nullable|date',
@@ -118,7 +117,6 @@ class MaterialRequestService
 		];
 
 		if ($request->input('status') && $request->input('status') !== 'Draft') {
-			$rules['request_id'] = 'sometimes|required|string|unique:material_requests,request_id,' . $id;
 			$rules['title'] = 'sometimes|required|string|max:255';
 			$rules['project_id'] = 'sometimes|required|exists:projects,id';
 			$rules['assignee_id'] = 'sometimes|required|array';

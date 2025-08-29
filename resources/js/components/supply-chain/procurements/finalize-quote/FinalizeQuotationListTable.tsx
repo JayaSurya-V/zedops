@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui';
+import axios from 'axios';
 
 interface Item {
 	id: number;
@@ -141,6 +142,21 @@ const vendorQuotes = [
 const FinalizeQuotationListTable = () => {
 	const getQuote = (vendorId: number, itemId: number) =>
 		vendorQuotes.find(q => q.vendorId === vendorId && q.itemId === itemId);
+	const queryParams = new URLSearchParams(window.location.search);
+	const rfqID = queryParams.get('rfq_id') || null;
+
+	const getCompareQuotations = async () => {
+		try {
+			const { data } = await axios.get(route('quotations.compare', { id: rfqID }));
+			// setRfqData(data?.data ?? null);
+		} catch (error) {
+			console.error('Error fetching rfq detail:', error);
+		}
+	};
+
+	useEffect(() => {
+		getCompareQuotations();
+	}, []);
 
 	return (
 		<div className='overflow-hidden rounded-lg border bg-white'>

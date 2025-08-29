@@ -92,7 +92,7 @@ export function RFQTable({ paginatedData = [], fetchRFQList = {} }: { paginatedD
 										icon={<PencilSquareIcon className={'h-4 w-4'} />}
 										className='bg-secondary text-primary'
 										onClick={() => {
-											router.visit(`/supply-chain/procurements/edit-rfq?purchase_request_id=${rfq.pr_id}&rfq_id=${rfq.rfq_id}`);
+											router.visit(`/supply-chain/procurements/edit-rfq?purchase_request_id=${rfq.pr_id}&rfq_id=${rfq.id}`);
 										}}
 									/>
 									<DeleteIconDialog

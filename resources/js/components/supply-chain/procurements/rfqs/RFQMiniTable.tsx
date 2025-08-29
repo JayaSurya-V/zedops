@@ -71,8 +71,8 @@ export function RFQMiniTable({ rfqItems }: Props) {
 							<TableRow key={rfq?.id} className='divide-cell transition-colors'>
 								<TableCell className='table-cell font-semibold underline'>{rfq?.rfq_number ?? '-'}</TableCell>
 								<TableCell className='table-cell'>{rfq?.material_request_id ?? '-'}</TableCell>
-								<TableCell className='table-cell'>{rfq?.items_count ?? '-'}</TableCell>
-								<TableCell className='table-cell'>{rfq?.vendors_count ?? '-'}</TableCell>
+								<TableCell className='table-cell'>{rfq?.line_items_count ?? '-'}</TableCell>
+								<TableCell className='table-cell'>{rfq?.vendor_count ?? '-'}</TableCell>
 								<TableCell className='table-cell'>{rfq?.due_date ?? '-'}</TableCell>
 								<TableCell className='table-cell'>
 									<Badge variant={statusColor(rfq?.status)}>

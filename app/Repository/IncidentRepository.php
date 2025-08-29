@@ -16,14 +16,18 @@ class IncidentRepository
 		return $incident;
 	}
 
-	public function getIncidents($start, $limit)
+	public function getIncidents($start, $limit,$projectId = null)
 	{
 		/** @var \App\Models\User $user */
+
 		$user = Auth::user();
 		$query = Incident::with(['project:id,project_name', 'creator:id,name'])
 			->offset($start)
 			->limit($limit)
 			->orderBy('created_at', 'desc');
+		if ($projectId) {
+			$query->where('project_id', $projectId);
+		}
 		if ($user->hasPermissionTo('incident.own-data')) {
 			return $query->where('created_by', $user->id)->get();
 		}

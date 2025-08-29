@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\WorkLogController as ApiWorklogController;
 use App\Http\Controllers\Api\InspectionController as ApiInspectionController;
 use App\Http\Controllers\Api\QuotationController;
 use App\Http\Controllers\Procurements\SendMailController;
+use App\Http\Controllers\Api\IncidentController as ApiIncidentController;
 
 Route::middleware([InitializeTenancyByDomain::class, PreventAccessFromCentralDomains::class])->group(function () {
 	Route::middleware(['auth:sanctum'])->group(function () {
@@ -56,6 +57,7 @@ Route::middleware([InitializeTenancyByDomain::class, PreventAccessFromCentralDom
 				Route::get('/general-details/{logId}', [DailyLogController::class, 'dailyLogGeneralDetails']);
 				Route::post('/update-condition/{logId}', [DailyLogController::class, 'dailyLogConditionUpdate']);
 				Route::get('/inspection/{dailyLogId}', [ApiInspectionController::class, 'getInspectionByDailyLogId']);
+				Route::get('/get-incidents/{dailyLogId}', [ApiIncidentController::class, 'getIncidentByDailyLogId']);
 			});
 		});
 
@@ -67,7 +69,16 @@ Route::middleware([InitializeTenancyByDomain::class, PreventAccessFromCentralDom
 		Route::get('/edit/{id}', [ApiInspectionController::class, 'editInspection']);
 		Route::post('/update/{id}', [ApiInspectionController::class, 'updateInspection']);
 		Route::delete('/{id}', [ApiInspectionController::class, 'deleteInspection']);
+	});
 
+	//incident
+	Route::middleware(['auth:sanctum'])->prefix('incidents')->group(function () {
+		Route::get('/', [ApiIncidentController::class, 'index']);
+		Route::get('/create', [ApiIncidentController::class, 'create']);
+		Route::get('/edit-view/{id}', [ApiIncidentController::class, 'editView']);
+		Route::post('/edit/{id}', [ApiIncidentController::class, 'edit']);
+		Route::post('/store', [ApiIncidentController::class, 'store']);
+		Route::delete('/{id}', [ApiIncidentController::class, 'deleteIncident']);
 
 	});
 	//Work Log
@@ -133,13 +144,14 @@ Route::middleware([InitializeTenancyByDomain::class, PreventAccessFromCentralDom
 	// RFQ api
 	Route::middleware(['auth:sanctum'])->group(function () {
 		Route::post('/rfqs/send-mail', [SendMailController::class, 'sendMailToVendors']);
-		Route::apiResource('rfqs', RfqController::class);
+		// Route::apiResource('rfqs', RfqController::class);
 		Route::get('rfq-vendors/{rfqId?}', [QuotationController::class, 'rfqVendors']);
 
 		Route::prefix('quotations')->group(function () {
 			Route::get('/', [QuotationController::class, 'show']);
 			Route::get('/compare/{rfqId}', [QuotationController::class, 'compare']);
 
+			Route::post('/finalize', [QuotationController::class, 'finalize']);
 			Route::put('/update', [QuotationController::class, 'update']);
 			Route::delete('/{id}', [QuotationController::class, 'destroy']);
 		});
@@ -150,5 +162,12 @@ Route::middleware([InitializeTenancyByDomain::class, PreventAccessFromCentralDom
 	});
 	Route::middleware(['auth:sanctum'])->prefix('vendors')->group(function () {
 		Route::get('/', [ApiVendorController::class, 'index']);
+	});
+
+	Route::middleware(['auth:sanctum'])->prefix('request-configurations')->group(function () {
+		Route::post('/store', [ApiRequestConfigurationController::class, 'store']);
+		Route::put('/{id}', [ApiRequestConfigurationController::class, 'update']);
+		Route::get('/{request_type}', [ApiRequestConfigurationController::class, 'show']);
+		Route::delete('/{id}', [ApiRequestConfigurationController::class, 'destroy']);
 	});
 });

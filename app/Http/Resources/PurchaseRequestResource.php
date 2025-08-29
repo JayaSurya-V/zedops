@@ -61,6 +61,8 @@ class PurchaseRequestResource extends JsonResource
 					'notes' => $item->notes,
 					'material_request_id' => $item->material_request_id,
 					'purchase_request_id' => $item->purchase_request_id,
+					'line_items_count' => $item->rfqItems->count(),
+					'vendor_count' => $item->rfqVendor->count(),
 					'status' => $item->status,
 					'created_by' => $item->creator->name,
 					'updated_by' => $item->updater->name,

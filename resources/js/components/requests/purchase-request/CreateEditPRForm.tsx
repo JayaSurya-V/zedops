@@ -245,7 +245,7 @@ export const CreateEditPRForm: React.FC<Prop> = ({ isEditMode = false, request, 
 					description: p.description ?? '',
 					brand: p.brand ?? '',
 					model: p.model ?? '',
-					uom: p.uom ?? '',
+					uom: p.uom?.name ?? '',
 					required_qty: '',
 					specification_desc: p.specification_desc ?? '',
 				}));
@@ -826,7 +826,9 @@ export const CreateEditPRForm: React.FC<Prop> = ({ isEditMode = false, request, 
 													<p className="mt-1 text-xs font-semibold text-destructive">{errors[`line_${idx}`]}</p>
 												)}
 											</TableCell>
-											<TableCell className='table-cell w-20'>{line?.uom?.name || '-'}</TableCell>
+											<TableCell className='table-cell w-20'>
+												{line?.uom || '-'}
+											</TableCell>
 											<TableCell className='table-cell w-10 text-center'>
 												<Trash2
 													className='h-4 w-4 cursor-pointer text-destructive hover:text-red-700'

@@ -162,19 +162,18 @@ class UserService
 		if (!$user) {
 			throw new Exception('User not found', 404);
 		}
-		$globalId = $user->global_id;
-		DB::connection('central')->transaction(function () use ($tenantId, $globalId) {
-			DB::connection('central')->table('tenant_users')
+		$tenantId = $user->tenant_id;
+		DB::connection('central')->transaction(function () use ($tenantId) {
+			DB::connection('central')->table('users')
 				->where('tenant_id', $tenantId)
-				->where('global_user_id', $globalId)
 				->delete();
 
-			$stillAttached = DB::connection('central')->table('tenant_users')
-				->where('global_user_id', $globalId)
+			$stillAttached = DB::connection('central')->table('users')
+				->where('tenant_id', $tenantId)
 				->exists();
 
 			if (! $stillAttached) {
-				CentralUser::on('central')->where('global_id', $globalId)->delete();
+				CentralUser::on('central')->where('tenant_id', $tenantId)->delete();
 			}
 		});
 		return $user->delete();

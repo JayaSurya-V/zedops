@@ -12,7 +12,7 @@ use App\Http\Controllers\Procurements\SendMailController;
 use App\Http\Controllers\PurchaseRequestController;
 use App\Http\Controllers\TenantAuthController;
 use App\Http\Controllers\AnalyticsController;
-use App\Http\Controllers\Api\RequestConfigurationController;
+use App\Http\Controllers\RequestConfigurationController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FileController;
@@ -885,6 +885,7 @@ Route::middleware([
 			Route::get('/', [QuotationController::class, 'show'])->name('quotations.show');
 			Route::get('/compare/{rfqId}', [QuotationController::class, 'compare'])->name('quotations.compare');
 
+			Route::post('/finalize', [QuotationController::class, 'finalize']);
 			Route::put('/update', [QuotationController::class, 'update'])->name('quotations.update');
 			Route::delete('/{id}', [QuotationController::class, 'destroy'])->name('quotations.destroy');
 		});

@@ -39,7 +39,7 @@ class IncidentService
 		$start = (int) $start;
 		$end = (int) $end;
 		$limit = $end - $start;
-		$data = $this->incidentRepository->getIncidents($start, $limit);
+		$data = $this->incidentRepository->getIncidents($start, $limit,$request['project_id'] ?? null);
 		return IncidentResource::collection($data);
 	}
 

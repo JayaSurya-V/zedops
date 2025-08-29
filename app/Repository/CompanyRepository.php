@@ -84,7 +84,12 @@ class CompanyRepository
 				$query->where('material_category_id', $param['category']);
 			})->with('entityMaterialCategories')->offset($start)->limit($limit)->orderBy('created_at', 'desc')->get();
 		}
-		return [];
+		return $query
+        ->with('entityMaterialCategories')
+        ->offset($start)
+        ->limit($limit)
+        ->orderBy('created_at', 'desc')
+        ->get();
 	}
 
 	public function createEntity(array $data, $model)

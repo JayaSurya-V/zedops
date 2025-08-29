@@ -3,6 +3,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { MailIcon, EyeIcon } from 'lucide-react';
 import { Buttonxs } from '@/components/A_shared/Buttonxs';
+import { VendorForRFQInterface } from '@/interface/procurement/rfq.interface';
 
 export const VENDORS = [
 	{
@@ -67,9 +68,10 @@ const getBadgeProps = (status: string) => {
 
 type VendorTableProps = {
 	onSelectVendor: (vendorId: string) => void;
+	selectedVendor: VendorForRFQInterface[];
 };
 
-export const RFQVendorsListTable: React.FC<VendorTableProps> = ({ onSelectVendor }) => {
+export const RFQVendorsListTable: React.FC<VendorTableProps> = ({ onSelectVendor, selectedVendor }) => {
 	return (
 		<div className='overflow-hidden rounded-lg border bg-white'>
 			<Table className='overflow-hidden rounded-lg'>
@@ -84,14 +86,14 @@ export const RFQVendorsListTable: React.FC<VendorTableProps> = ({ onSelectVendor
 					</TableRow>
 				</TableHeader>
 				<TableBody>
-					{VENDORS.map(vendor => {
-						const badge = getBadgeProps(vendor.quoteStatus);
+					{selectedVendor.map(vendor => {
+						const badge = getBadgeProps(vendor.quotes_status);
 						return (
-							<TableRow key={vendor.id} className={'divide-cell'}>
-								<TableCell className='table-cell'>{vendor.name}</TableCell>
-								<TableCell className='table-cell'>{vendor.email}</TableCell>
-								<TableCell className='table-cell'>{vendor.phone}</TableCell>
-								<TableCell className='table-cell'>{vendor.address}</TableCell>
+							<TableRow key={vendor.vendor_id} className={'divide-cell'}>
+								<TableCell className='table-cell'>{vendor.vendor_name}</TableCell>
+								<TableCell className='table-cell'>{vendor.vendor_email}</TableCell>
+								<TableCell className='table-cell'>{vendor.vendor_phone}</TableCell>
+								<TableCell className='table-cell'>{vendor.vendor_address}</TableCell>
 								<TableCell className='table-cell'>
 									<Badge className={`rounded-sm px-2 py-0.5 text-xs ${badge.className}`}>
 										{badge.label}
@@ -113,7 +115,7 @@ export const RFQVendorsListTable: React.FC<VendorTableProps> = ({ onSelectVendor
 													? 'bg-secondary text-primary'
 													: 'bg-primary text-white'
 											}
-											onClick={() => onSelectVendor(vendor.id + '')}
+											onClick={() => onSelectVendor(vendor.vendor_id + '')}
 										/>
 									</div>
 								</TableCell>

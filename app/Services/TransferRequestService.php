@@ -82,7 +82,7 @@ class TransferRequestService
 		$validator['assignee_id'] = json_encode($validator['assignee_id']) ?? '[]';
 		$transferRequestCount = $this->handleGetTransferRequestCount();
 		$transferRequestCount++;
-		$validator['request_id'] = $this->requestConfigService->generateRequestNumber('transfer_request');
+		$validator['request_id'] = $this->requestConfigService->generateRequestNumber('transfer_request', $transferRequestCount);
 
 		return $this->transferRequestRepository->store($validator);
 	}

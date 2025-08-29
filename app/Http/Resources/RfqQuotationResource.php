@@ -15,7 +15,7 @@ class RfqQuotationResource extends JsonResource
 	public function toArray(Request $request): array
 	{
 		return [
-			'vendor_id' => $this->rfq_vendor_id,
+			'vendor_id' => $this->id,
 			'vendor_name' => $this->whenLoaded('vendor', function () {
 				return $this->vendor->name;
 			}),

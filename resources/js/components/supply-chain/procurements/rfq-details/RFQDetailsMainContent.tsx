@@ -3,6 +3,7 @@ import { RFQEmailPreview } from '@/components/supply-chain/procurements/rfq-deta
 import DrawerWrapperRightMd from '@/components/A_shared/DrawerWrapperRightMd';
 import { RFQItemsList } from '@/components/supply-chain/procurements/rfq-details/RFQItemsList';
 import { RFQVendorsListTable } from '@/components/supply-chain/procurements/rfq-details/RFQVendorsListTable';
+import { RFQInterface } from '@/interface/procurement/rfq.interface';
 
 const MATERIALS = [
 	{
@@ -46,7 +47,7 @@ const MATERIALS = [
 	},
 ];
 
-export function RFQDetailsMainContent() {
+export function RFQDetailsMainContent({ rfqData }: { rfqData: RFQInterface | null }) {
 	const [openSendMailDrawer, setOpenSendMailDrawer] = useState(false);
 	const [selectedVendor, setSelectedVendor] = useState<string | null>(null);
 
@@ -61,7 +62,7 @@ export function RFQDetailsMainContent() {
 						</div>
 					</div>
 
-					<RFQItemsList materialItems={MATERIALS} />
+					<RFQItemsList materialItems={rfqData?.line_items ?? []} />
 				</div>
 			</div>
 
@@ -75,6 +76,7 @@ export function RFQDetailsMainContent() {
 					</div>
 
 					<RFQVendorsListTable
+						selectedVendor={rfqData?.rfq_vendors ?? []}
 						onSelectVendor={id => {
 							setSelectedVendor(id);
 							setOpenSendMailDrawer(true);

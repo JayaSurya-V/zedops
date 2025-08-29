@@ -81,4 +81,18 @@ class QuotationController extends Controller
 			return response()->json(['message' => $e->getMessage()], 500);
 		}
 	}
+
+	public function finalize(Request $request)
+	{
+		try {
+			$quotation = $this->rfqService->handleFinalizeRfqQuotation($request);
+			return response()->json([
+				"status" => true,
+				"data" => $quotation,
+			]);
+		} catch (\Exception $e) {
+			Log::error($e->getMessage());
+			return response()->json(['message' => $e->getMessage()], 500);
+		}
+	}
 }

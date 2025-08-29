@@ -7,6 +7,7 @@ import { Button } from '@/components/ui';
 import { SaveIcon, SendIcon } from 'lucide-react';
 import { PurchaseRequestInterface } from '@/interface/request/purchase-request.interface';
 import axios from 'axios';
+import { RFQInterface } from '@/interface/procurement/rfq.interface';
 
 export default function CreateEditRFQPage() {
 	const currentUrl = window.location.href;
@@ -17,11 +18,11 @@ export default function CreateEditRFQPage() {
 	const isEditMode = lastSegment?.startsWith('edit-') || lastSegment?.startsWith('rfq-');
 
 	const [request, setRequest] = useState<PurchaseRequestInterface | null>(null);
-	const [rfqData, setRfqData] = useState(null);
+	const [rfqData, setRfqData] = useState<RFQInterface | null>(null);
 
-	const getRequestById = async () => {
+	const getRequestById = async (purchase_request_id?: string) => {
 		try {
-			const { data } = await axios.get(route('purchase-requests.show', { id: prID }));
+			const { data } = await axios.get(route('purchase-requests.show', { id: prID || purchase_request_id }));
 			setRequest(data?.data ?? null);
 		} catch (error) {
 			console.error('Error fetching purchase request:', error);
@@ -31,14 +32,14 @@ export default function CreateEditRFQPage() {
 	const getRFQById = async () => {
 		try {
 			const { data } = await axios.get(route('rfqs.show', { id: rfqID }));
-			setRfqData(data?.data ?? null);
+			setRfqData(data ?? null);
 		} catch (error) {
 			console.error('Error fetching rfq detail:', error);
 		}
 	};
 
 	useEffect(() => {
-		getRequestById();
+		getRequestById('3');
 		getRFQById();
 	}, []);
 
@@ -68,7 +69,7 @@ export default function CreateEditRFQPage() {
 				</div>
 
 				<div className=''>
-					<CreateEditRFQForm request={request ?? undefined} />
+					<CreateEditRFQForm request={request ?? undefined} rfqData={rfqData} />
 				</div>
 			</div>
 		</>

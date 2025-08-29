@@ -6,44 +6,52 @@ import { Checkbox } from '@/components/ui/checkbox';
 type CheckedState = boolean | 'indeterminate';
 
 interface Props {
+	selectedMaterialLists?: any[];
 	lineItems?: any[];
 	onMaterialSelectChange: (ids: string[]) => void;
 	onMaterialSelectDataChange?: (items: any[]) => void;
 }
 
 export default function RFQMaterialSelection({
-												 lineItems = [],
-												 onMaterialSelectChange,
-												 onMaterialSelectDataChange,
-											 }: Props) {
-	const [selectedMaterials, setSelectedMaterials] = useState<string[]>([]); // stores codes (as strings)
+	selectedMaterialLists,
+	lineItems = [],
+	onMaterialSelectChange,
+	onMaterialSelectDataChange,
+}: Props) {
+	const [selectedMaterials, setSelectedMaterials] = useState<string[]>([]);
 
 	useEffect(() => {
-		setSelectedMaterials(prev =>
-			prev.filter(code => lineItems.some(li => String(li.code) === code))
-		);
+		if (selectedMaterialLists && selectedMaterialLists.length > 0) {
+			const ids = selectedMaterialLists.map(item =>
+				typeof item === 'object' ? String(item.material_id) : String(item)
+			);
+			setSelectedMaterials(ids);
+		}
+	}, [selectedMaterialLists]);
+
+	const getMaterialKey = (row: any) => String(row.material_id);
+
+	useEffect(() => {
+		setSelectedMaterials(prev => prev.filter(key => lineItems.some(li => getMaterialKey(li) === key)));
 	}, [lineItems]);
 
 	useEffect(() => {
 		const selectedSet = new Set(selectedMaterials);
-		const selectedItems = lineItems.filter(li => selectedSet.has(String(li.code)));
+		const selectedItems = lineItems.filter(li => selectedSet.has(getMaterialKey(li)));
 		onMaterialSelectChange(selectedMaterials);
 		onMaterialSelectDataChange?.(selectedItems);
 	}, [selectedMaterials, lineItems, onMaterialSelectChange, onMaterialSelectDataChange]);
 
 	const allSelected = lineItems.length > 0 && selectedMaterials.length === lineItems.length;
-	const partiallySelected =
-		selectedMaterials.length > 0 && selectedMaterials.length < lineItems.length;
+	const partiallySelected = selectedMaterials.length > 0 && selectedMaterials.length < lineItems.length;
 
-	const handleMaterialSelect = (itemCode: string) => {
-		setSelectedMaterials(prev =>
-			prev.includes(itemCode) ? prev.filter(id => id !== itemCode) : [...prev, itemCode]
-		);
+	const handleMaterialSelect = (key: string) => {
+		setSelectedMaterials(prev => (prev.includes(key) ? prev.filter(id => id !== key) : [...prev, key]));
 	};
 
 	const handleSelectAll = (state: CheckedState) => {
 		const checked = state === true;
-		setSelectedMaterials(checked ? lineItems.map(m => String(m.code)) : []);
+		setSelectedMaterials(checked ? lineItems.map(getMaterialKey) : []);
 	};
 
 	return (
@@ -74,23 +82,33 @@ export default function RFQMaterialSelection({
 						</TableHeader>
 						<TableBody>
 							{lineItems.map(row => {
-								const codeStr = String(row.code);
+								const key = getMaterialKey(row);
+
 								return (
-									<TableRow key={codeStr}>
+									<TableRow key={key}>
 										<TableCell className='pl-8 font-semibold text-gray-900'>
 											<Checkbox
-												checked={selectedMaterials.includes(codeStr)}
-												onCheckedChange={() => handleMaterialSelect(codeStr)}
-												aria-label={`Select ${row.name}`}
-												style={{ verticalAlign: 'middle' }}
+												checked={selectedMaterials.includes(key)}
+												onCheckedChange={() => handleMaterialSelect(key)}
+												aria-label={`Select ${row.name ?? row.item_name}`}
 											/>
 										</TableCell>
-										<TableCell className='pl-8 font-semibold text-gray-900'>{codeStr}</TableCell>
-										<TableCell className='pl-8 text-gray-900'>{row.name}</TableCell>
-										<TableCell className='pl-8 text-gray-900'>{row.brand.name ?? '-'}</TableCell>
+										<TableCell className='pl-8 font-semibold text-gray-900'>
+											{row.code ?? row.item_code ?? '-'}
+										</TableCell>
+										<TableCell className='pl-8 text-gray-900'>
+											{row.name ?? row.item_name ?? '-'}
+										</TableCell>
+										<TableCell className='pl-8 text-gray-900'>
+											{row.brand?.name ?? row.brand ?? '-'}
+										</TableCell>
 										<TableCell className='pl-8 text-gray-900'>{row.model ?? '-'}</TableCell>
-										<TableCell className='pl-8 text-gray-900'>{row.required_qty}</TableCell>
-										<TableCell className='pl-8 capitalize text-gray-900'>{row.uom.name ?? '-'}</TableCell>
+										<TableCell className='pl-8 text-gray-900'>
+											{row.required_qty ?? row.quantity ?? '-'}
+										</TableCell>
+										<TableCell className='pl-8 capitalize text-gray-900'>
+											{row.uom?.name ?? row.uom ?? '-'}
+										</TableCell>
 									</TableRow>
 								);
 							})}

@@ -1,7 +1,8 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { LineItemInterface } from '@/interface/procurement/rfq.interface';
 import React from 'react';
 
-export function RFQItemsList({ materialItems = [] }: { materialItems?: any[] }) {
+export function RFQItemsList({ materialItems = [] }: { materialItems?: LineItemInterface[] }) {
 	return (
 		<div className='overflow-hidden rounded-lg border bg-white'>
 			<Table className={'overflow-hidden rounded-lg'}>
@@ -17,17 +18,17 @@ export function RFQItemsList({ materialItems = [] }: { materialItems?: any[] }) 
 				</TableHeader>
 				<TableBody>
 					{materialItems.map(mat => (
-						<TableRow key={mat.id} className={'divide-cell'}>
-							<TableCell className={'table-cell'}>{mat.itemCode}</TableCell>
-							<TableCell className={'table-cell'}>{mat.name}</TableCell>
+						<TableRow key={mat.material_id} className={'divide-cell'}>
+							<TableCell className={'table-cell'}>{mat.item_code}</TableCell>
+							<TableCell className={'table-cell'}>{mat.item_name}</TableCell>
 							<TableCell className={'table-cell'}>
-								-
+								{mat.brand || '-'}
 							</TableCell>
 							<TableCell className={'table-cell'}>{mat.model || '-'}</TableCell>
 							<TableCell className={'table-cell'}>
-								{mat.inStock ? mat.inStock.toLocaleString() : 0}
+								{mat.request_qty ? mat.request_qty.toLocaleString() : 0}
 							</TableCell>
-							<TableCell className={'table-cell'}>Bags</TableCell>
+							<TableCell className={'table-cell'}>{mat.uom || '-'}</TableCell>
 						</TableRow>
 					))}
 					{materialItems.length === 0 && (

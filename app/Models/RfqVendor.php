@@ -25,6 +25,7 @@ class RfqVendor extends Model
 		'attachments',
 		'created_by',
 		'updated_by',
+		'approved_status',
 	];
 
 	public function vendor()

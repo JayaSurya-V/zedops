@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Http\Resources\FinalizeQuoteResource;
 use App\Http\Resources\MaterialVendorCategoriesResource;
 use App\Http\Resources\RFQResource;
 use App\Http\Resources\RfqQuotationResource;
@@ -15,6 +16,7 @@ use App\Http\Requests\StoreRfqRequest;
 use App\Http\Requests\UpdateRfqRequest;
 use App\Http\Requests\StoreRfqQuotationRequest;
 use App\Http\Requests\UpdateRfqQuotationRequest;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Request;
 
 class RFQService
@@ -271,14 +273,16 @@ class RFQService
 			throw new Exception('no quotations found for this rfq');
 		}
 		$result = [];
+		Log::info($quotations);
 		foreach ($quotations as $quotation) {
 			$vendor = $quotation->vendor ?? null;
 			$vendorData = [
-				'vendor_id' => $vendor->id ?? null,
+				'vendor_id' => $quotation->id ?? null,
 				'vendor_name' => $vendor->name ?? null,
 				'email' => $vendor->email ?? null,
 				'phone' => $vendor->phone ?? null,
 				'address' => $vendor->address ?? null,
+				'status' => $quotation->approved_status,
 				'vendor_quotes' => [],
 			];
 
@@ -330,5 +334,72 @@ class RFQService
 		$this->rfqRepository->insertQuotations($quotations);
 		Log::info("end creating multiple quotation");
 		return $quotations;
+	}
+
+	public function handleFinalizeRfqQuotation($request)
+	{
+		$validate = $request->validate([
+			'rfq_id' => 'required|exists:rfqs,id',
+			'rfq_vendor_id' => 'required|exists:rfq_vendors,id',
+		]);
+
+
+		$rfqVendor = $this->rfqRepository->findRfqVendor($validate['rfq_vendor_id'], $validate['rfq_id']);
+		if (!$rfqVendor) {
+			throw new Exception('RFQ not found');
+		}
+		if ($rfqVendor->approved_status == 'approved') {
+			throw new Exception('RFQ already approved');
+		}
+		if ($rfqVendor->approved_status == 'rejected') {
+			throw new Exception('RFQ already rejected');
+		}
+		return $this->updateRfqVendorStatus($rfqVendor);
+	}
+
+	protected function updateRfqVendorStatus($rfqVendor)
+	{
+		DB::beginTransaction();
+		try {
+			Log::info("init update rfq rejected vendor status");
+			$this->rejectQuotation($rfqVendor->id, $rfqVendor->rfq_id);
+			Log::info("end update rfq rejected vendor status");
+			Log::info("init update rfq selected vendor status");
+			$rfqVendor->status = 'closed';
+			$rfqVendor->approved_status = 'approved';
+			$rfqVendor->quotations->map(function ($quotation) {
+				$quotation->status = 'finalized';
+				$quotation->updated_by = Auth::user()->id;
+				$quotation->save();
+			});
+			$rfqVendor->save();
+			Log::info("end update rfq selected vendor status");
+			DB::commit();
+			return $rfqVendor;
+		} catch (Exception $e) {
+			DB::rollBack();
+			throw new Exception($e->getMessage());
+		}
+	}
+
+	protected function rejectQuotation($rfqVendorId, $rfqId)
+	{
+		$rfqRejectedVendor = $this->rfqRepository->findRfqNotEqualVendor($rfqVendorId, $rfqId);
+		if (!$rfqRejectedVendor) {
+			throw new Exception('RFQ not found');
+		}
+		$rfqRejectedVendor->map(function ($vendor) {
+			$vendor->status = 'closed';
+			$vendor->approved_status = 'rejected';
+			if (!empty($vendor->quotations)) {
+				$vendor->quotations->map(function ($quotation) {
+					$quotation->status = 'rejected';
+					$quotation->updated_by = Auth::user()->id;
+					$quotation->save();
+				});
+			}
+			$vendor->save();
+		});
+		return $rfqRejectedVendor;
 	}
 }

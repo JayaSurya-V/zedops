@@ -1,6 +1,6 @@
 import _app from '@/pages/_app';
 import React, { useEffect, useState } from 'react';
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import BackButton from '@/components/A_shared/BackButton';
@@ -12,6 +12,7 @@ import { RFQDetailsCard } from '@/components/supply-chain/procurements/rfq-detai
 import { FinalizeQuoteMainContent } from '@/components/supply-chain/procurements/finalize-quote/FinalizeQuoteMainContent';
 import { PurchaseRequestInterface } from '@/interface/request/purchase-request.interface';
 import axios from 'axios';
+import { RFQInterface } from '@/interface/procurement/rfq.interface';
 
 export default function RFQDetailsPage() {
 	const currentUrl = window.location.href;
@@ -20,7 +21,7 @@ export default function RFQDetailsPage() {
 	const requestID = queryParams.get('request_id') || null;
 	const rfqID = queryParams.get('rfq_id') || null;
 	const [request, setRequest] = useState<PurchaseRequestInterface | null>(null);
-	const [rfqData, setRfqData] = useState(null);
+	const [rfqData, setRfqData] = useState<RFQInterface | null>(null);
 
 	const getRequestById = async () => {
 		try {
@@ -34,7 +35,7 @@ export default function RFQDetailsPage() {
 	const getRFQById = async () => {
 		try {
 			const { data } = await axios.get(route('rfqs.show', { id: rfqID }));
-			setRfqData(data?.data ?? null);
+			setRfqData(data ?? null);
 		} catch (error) {
 			console.error('Error fetching rfq detail:', error);
 		}
@@ -89,17 +90,22 @@ export default function RFQDetailsPage() {
 										</TabsList>
 
 										<div className='flex gap-2'>
-											<Button variant='default'>
+											<Button
+												variant='default'
+												onClick={() =>
+													router.visit(`/supply-chain/procurements/edit-rfq?rfq_id=${rfqID}`)
+												}
+											>
 												<PencilSquareIcon className='mr-1 h-4 w-4' />
 												Edit RFQ
 											</Button>
 										</div>
 									</div>
 
-									<RFQDetailsCard request={request} rfqID={rfqID ?? ''} />
+									<RFQDetailsCard request={request} rfqData={rfqData} />
 
 									<TabsContent value='rfq-details' className='w-full'>
-										<RFQDetailsMainContent />
+										<RFQDetailsMainContent rfqData={rfqData} />
 									</TabsContent>
 									<TabsContent value='quotations' className='w-full'>
 										<QuotationMainContent />

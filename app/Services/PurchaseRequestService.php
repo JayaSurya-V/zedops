@@ -4,10 +4,8 @@ namespace App\Services;
 
 use App\Http\Resources\PurchaseRequestResource;
 use App\Repository\PurchaseRequestRepository;
-use App\Repository\RequestConfigRepository;
 use Exception;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 
 class PurchaseRequestService
 {
@@ -40,7 +38,6 @@ class PurchaseRequestService
 	public function handleStorePurchaseRequest($request)
 	{
 		$rules = [
-			'request_id' => 'nullable|string|unique:purchase_requests,request_id',
 			'title' => 'nullable|string|max:255',
 			'project_id' => 'nullable|exists:projects,id',
 			'assignee_id' => 'nullable|array',
@@ -61,7 +58,6 @@ class PurchaseRequestService
 		];
 
 		if ($request->input('status') !== 'Draft') {
-			$rules['request_id'] = 'required|string|unique:purchase_requests,request_id';
 			$rules['title'] = 'required|string|max:255';
 			$rules['project_id'] = 'required|exists:projects,id';
 			$rules['assignee_id'] = 'required|array';
@@ -87,7 +83,7 @@ class PurchaseRequestService
 		$validatedData['updated_by'] = $user->id;
 		$purchaseRequestCount = $this->handleGetPurchaseRequestCount();
 		$purchaseRequestCount++;
-		$validatedData['request_id'] = $this->requestConfigService->generateRequestNumber('purchase_request');
+		$validatedData['request_id'] = $this->requestConfigService->generateRequestNumber('purchase_request', $purchaseRequestCount);
 
 		$this->purchaseRequestRepository->create($validatedData);
 	}
@@ -104,7 +100,6 @@ class PurchaseRequestService
 	public function handleUpdatePurchaseRequest($request, $id)
 	{
 		$rules = [
-			'request_id' => 'sometimes|nullable|string|unique:purchase_requests,request_id,' . $id,
 			'title' => 'sometimes|nullable|string|max:255',
 			'project_id' => 'sometimes|nullable|exists:projects,id',
 			'due_date' => 'nullable|date',
@@ -124,7 +119,6 @@ class PurchaseRequestService
 		];
 
 		if ($request->input('status') && $request->input('status') !== 'Draft') {
-			$rules['request_id'] = 'sometimes|required|string|unique:purchase_requests,request_id,' . $id;
 			$rules['title'] = 'sometimes|required|string|max:255';
 			$rules['project_id'] = 'sometimes|required|exists:projects,id';
 			$rules['assignee_id'] = 'sometimes|required|array';

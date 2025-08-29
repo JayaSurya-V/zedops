@@ -254,7 +254,7 @@ class RFQRepository
 
 	public function findVendorQuotation($vendorId, $rfqId)
 	{
-		return RfqVendor::where('rfq_vendor_id', $vendorId)->where('rfq_id', $rfqId)->with(['quotations.rfqItem.material'])->first();
+		return RfqVendor::where('id', $vendorId)->where('rfq_id', $rfqId)->with(['quotations.rfqItem.material'])->first();
 	}
 
 	public function getQuotationsForRfq($rfqId)
@@ -286,7 +286,12 @@ class RFQRepository
 	}
 	public function findRfqVendor($vendorId, $rfqId)
 	{
-		return RfqVendor::where('rfq_vendor_id', $vendorId)->where('rfq_id', $rfqId)->first();
+		return RfqVendor::with('quotations.rfqItem.material')->where('id', $vendorId)->where('rfq_id', $rfqId)->first();
+	}
+
+	public function findRfqNotEqualVendor($vendorId, $rfqId)
+	{
+		return RfqVendor::with('quotations')->where('id', '!=', $vendorId)->where('rfq_id', $rfqId)->get();
 	}
 
 	public function findAllVendor()

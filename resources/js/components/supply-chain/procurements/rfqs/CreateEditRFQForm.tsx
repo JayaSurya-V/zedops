@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -13,12 +13,14 @@ import { getPriorityBadge } from '@/lib/priorityUtils';
 import moment from 'moment/moment';
 import { router } from '@inertiajs/react';
 import { Toast } from '@/utils/toast';
+import { RFQInterface } from '@/interface/procurement/rfq.interface';
 
 interface Props {
 	request?: PurchaseRequestInterface | null;
+	rfqData?: RFQInterface | null;
 }
 
-export default function CreateEditRFQForm({ request }: Props) {
+export default function CreateEditRFQForm({ request, rfqData }: Props) {
 	const [dueDate, setDueDate] = useState('');
 	const [notes, setNotes] = useState('');
 	const [selectedVendorIds, setSelectedVendorIds] = useState<number[]>([]);
@@ -26,7 +28,7 @@ export default function CreateEditRFQForm({ request }: Props) {
 	const [selectedMaterials, setSelectedMaterials] = useState<any[]>([]);
 
 	const [loading, setLoading] = useState(false);
-	const isEditMode = false;
+	const isEditMode = !!rfqData?.rfq_id;
 
 	const buildPayload = (status: string) => {
 		return {
@@ -49,7 +51,7 @@ export default function CreateEditRFQForm({ request }: Props) {
 	};
 
 	const handleConfirm = async (status: string) => {
-		const payload = buildPayload('draft');
+		const payload = buildPayload(status);
 		setLoading(true);
 
 		try {
@@ -80,7 +82,7 @@ export default function CreateEditRFQForm({ request }: Props) {
 	};
 
 	const handleEditRFQ = async (payload: any) => {
-		router.put(route('rfqs.update', { id: request?.id }), payload, {
+		router.put(route('rfqs.update', { id: rfqData?.rfq_id }), payload, {
 			preserveScroll: true,
 			onSuccess: () => {
 				Toast.success('RFQ Updated');
@@ -94,6 +96,16 @@ export default function CreateEditRFQForm({ request }: Props) {
 		});
 	};
 
+	useEffect(() => {
+		if (!!rfqData) {
+			setDueDate(rfqData?.due_date ?? '');
+			setNotes(rfqData?.notes ?? '');
+			setSelectedVendorIds([...new Set(rfqData?.rfq_vendors?.map(vendor => Number(vendor.vendor_id)) ?? [])]);
+			setSelectedMaterialIds([...new Set(rfqData?.line_items?.map(item => String(item.material_id)) ?? [])]);
+			setSelectedMaterials(rfqData?.line_items ?? []);
+		}
+	}, [rfqData]);
+
 	return (
 		<div className='mt-12 space-y-3 px-3'>
 			<Card>
@@ -105,7 +117,7 @@ export default function CreateEditRFQForm({ request }: Props) {
 						<div>
 							<dt className='mb-1 text-xs font-semibold uppercase text-gray-500'>Purchase Request ID</dt>
 							<dd className='mt-1.5 flex text-sm font-semibold underline'>
-								{request?.request_id ?? '-'}
+								{request?.request_id ?? rfqData?.pr_id ?? '-'}
 								<ArrowTopRightOnSquareIcon
 									className={'my-auto ml-2 h-4 w-4 cursor-pointer text-gray-500'}
 								/>
@@ -114,7 +126,7 @@ export default function CreateEditRFQForm({ request }: Props) {
 						<div>
 							<dt className='mb-1 text-xs font-semibold uppercase text-gray-500'>Project</dt>
 							<dd className='mt-1.5 flex text-sm font-semibold underline'>
-								{request?.project_name}
+								{request?.project_name ?? rfqData?.project_name ?? '-'}
 								<ArrowTopRightOnSquareIcon
 									className={'my-auto ml-2 h-4 w-4 cursor-pointer text-gray-500'}
 								/>
@@ -122,11 +134,13 @@ export default function CreateEditRFQForm({ request }: Props) {
 						</div>
 						<div>
 							<dt className='mb-1 mt-1.5 text-xs font-semibold uppercase text-gray-500'>Requester</dt>
-							<dd className='text-sm font-semibold'>{request?.created_by}</dd>
+							<dd className='text-sm font-semibold'>
+								{request?.created_by ?? rfqData?.request_by ?? '-'}
+							</dd>
 						</div>
 						<div>
 							<dt className='mb-1 mt-1.5 text-xs font-semibold uppercase text-gray-500'>Priority</dt>
-							<dd className='text-sm font-semibold'>{getPriorityBadge(request?.priority)}</dd>
+							<dd className='text-sm font-semibold'>{getPriorityBadge(request?.priority ?? '-')}</dd>
 						</div>
 						<div>
 							<dt className='mb-1 mt-1.5 text-xs font-semibold uppercase text-gray-500'>
@@ -142,11 +156,15 @@ export default function CreateEditRFQForm({ request }: Props) {
 
 			<RFQMaterialSelection
 				lineItems={request?.items ?? []}
+				selectedMaterialLists={selectedMaterials}
 				onMaterialSelectChange={ids => setSelectedMaterialIds(ids)}
 				onMaterialSelectDataChange={items => setSelectedMaterials(items)}
 			/>
 
-			<RFQVendorSelection onVendorSelectChange={ids => setSelectedVendorIds(ids)} />
+			<RFQVendorSelection
+				onVendorSelectChange={ids => setSelectedVendorIds(ids)}
+				selectedVendorIds={selectedVendorIds ?? []}
+			/>
 
 			<Card>
 				<CardHeader>

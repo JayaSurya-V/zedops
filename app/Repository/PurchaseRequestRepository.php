@@ -95,7 +95,7 @@ class PurchaseRequestRepository
 		$this->applyFilters($query, $param);
 		$this->applySearch($query, $param);
 
-		return $query->with('project', 'items', 'rfqs', 'assignee')->orderBy('created_at', 'desc')->skip($start)->take($limit)->latest()->get();
+		return $query->with('project', 'items', 'rfqs.rfqItems', 'rfqs.rfqVendor', 'assignee')->orderBy('created_at', 'desc')->skip($start)->take($limit)->latest()->get();
 	}
 	private function applyFilters($query, $filterType)
 	{

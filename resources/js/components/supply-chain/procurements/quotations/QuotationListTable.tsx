@@ -71,9 +71,11 @@ const getBadgeProps = (status: string) => {
 
 type QuotationTableProps = {
 	onSelectQuote: (vendorId: string) => void;
+	setShowForm: (show: boolean) => void;
+	setViewMode: (value: boolean) => void;
 };
 
-export const QuotationListTable: React.FC<QuotationTableProps> = ({ onSelectQuote }) => {
+export const QuotationListTable: React.FC<QuotationTableProps> = ({ onSelectQuote, setShowForm, setViewMode }) => {
 	return (
 		<div className='overflow-hidden rounded-lg border bg-white'>
 			<Table className='overflow-hidden rounded-lg'>
@@ -108,23 +110,32 @@ export const QuotationListTable: React.FC<QuotationTableProps> = ({ onSelectQuot
 								<TableCell className='space-x-2 pl-4'>
 									<div className='flex space-x-2'>
 										<Buttonxs
+											icon={<PencilIcon className='h-4 w-4' />}
+											label='Enter Quotation'
+											className='bg-primary text-white'
+											onClick={() => {
+												onSelectQuote(vendor.id + '');
+												setViewMode(false);
+												setShowForm(true);
+											}}
+										/>
+										<Buttonxs
 											icon={<EyeIcon className='h-4 w-4' />}
 											label='View'
 											className='bg-accent text-white'
-											onClick={() => onSelectQuote(vendor.id + '')}
+											onClick={() => {
+												onSelectQuote(vendor.id + '');
+												setViewMode(true);
+												setShowForm(true);
+											}}
 										/>
-										<Buttonxs
-											icon={<PencilIcon className='h-4 w-4' />}
-											label='Edit'
-											className='bg-primary text-white'
-											onClick={() => onSelectQuote(vendor.id + '')}
-										/>
-										<Buttonxs
+
+										{/* <Buttonxs
 											icon={<Trash2Icon className='h-4 w-4' />}
 											label='Delete'
 											className='bg-destructive text-white'
 											onClick={() => onSelectQuote(vendor.id + '')}
-										/>
+										/> */}
 									</div>
 								</TableCell>
 							</TableRow>

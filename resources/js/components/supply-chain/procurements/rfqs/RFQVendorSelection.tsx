@@ -14,9 +14,10 @@ import { VENDOR_LIST } from '@/constants/vendors';
 
 interface Props {
 	onVendorSelectChange: (ids: number[]) => void;
+	selectedVendorIds?: number[];
 }
 
-export default function RFQVendorSelection({ onVendorSelectChange }: Props) {
+export default function RFQVendorSelection({ onVendorSelectChange, selectedVendorIds = [] }: Props) {
 	const [searchText, setSearchText] = useState('');
 	const [debouncedSearch, setDebouncedSearch] = useState('');
 	const [selectedCategory, setSelectedCategory] = useState<string>('Select Category');
@@ -24,6 +25,10 @@ export default function RFQVendorSelection({ onVendorSelectChange }: Props) {
 	const [vendors, setVendors] = useState<VendorInterface[]>([]);
 	const [selectedVendors, setSelectedVendors] = useState<number[]>([]);
 	const [open, setOpen] = useState(false);
+
+	useEffect(() => {
+		setSelectedVendors(selectedVendorIds);
+	}, [selectedVendorIds]);
 
 	useEffect(() => {
 		const handler = setTimeout(() => {
@@ -91,7 +96,6 @@ export default function RFQVendorSelection({ onVendorSelectChange }: Props) {
 			return updated;
 		});
 	};
-
 	const handleSelectAll = (checked: boolean) => {
 		const updated = checked ? vendors.map(v => v.id) : [];
 		setSelectedVendors(updated);
@@ -212,9 +216,14 @@ export default function RFQVendorSelection({ onVendorSelectChange }: Props) {
 								{vendors.map(vendor => (
 									<TableRow key={vendor?.id}>
 										<TableCell className='pl-8 font-semibold text-gray-900'>
-											<Checkbox
+											{/* <Checkbox
 												checked={selectedVendors.includes(vendor?.id)}
 												onCheckedChange={() => handleVendorSelect(vendor?.id)}
+												aria-label={`Select ${vendor?.name}`}
+											/> */}
+											<Checkbox
+												checked={selectedVendors.includes(Number(vendor?.id))}
+												onCheckedChange={() => handleVendorSelect(Number(vendor?.id))}
 												aria-label={`Select ${vendor?.name}`}
 											/>
 										</TableCell>

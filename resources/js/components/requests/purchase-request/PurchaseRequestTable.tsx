@@ -13,15 +13,15 @@ import axios from 'axios';
 import { PurchaseRequestCTA } from '@/components/requests/purchase-request/PurchaseRequestCTA';
 
 const TABLE_HEADERS = [
-	{ label: 'Purchase Req. ID' },
+	{ label: 'Purchase Request ID' },
 	{ label: 'Title' },
 	{ label: 'Project Name' },
 	{ label: 'Items' },
 	{ label: 'Priority' },
 	{ label: 'Status' },
-	{ label: 'Initiated' },
-	{ label: 'Assigned' },
-	{ label: 'Modified' },
+	{ label: 'Initiated By' },
+	{ label: 'Assigned To' },
+	{ label: 'Modified At' },
 	{ label: 'Workflow' },
 	{ label: 'Actions' },
 ];
@@ -152,22 +152,26 @@ export function PurchaseRequestTable({ paginatedData, fetchRequests }: Props) {
 
 	return (
 		<div className="w-full overflow-x-auto">
-			<Table className="min-w-[1200px]">
+			<Table className="min-w-max border-collapse">
 				<TableHeader>
 					<TableRow className="divide-cell text-xs/6 font-bold uppercase">
 						{TABLE_HEADERS.map((header, idx) => (
-							<TableHead key={idx} className="table-head whitespace-nowrap">
+							<TableHead
+								key={idx}
+								className="table-head whitespace-nowrap px-4 py-2 font-semibold text-gray-700"
+							>
 								{header.label}
 							</TableHead>
 						))}
 					</TableRow>
 				</TableHeader>
+
 				<TableBody>
 					{paginatedData.length === 0 ? (
 						<TableRow>
 							<TableCell
 								colSpan={TABLE_HEADERS.length}
-								className="py-6 text-center text-gray-500 whitespace-nowrap"
+								className="py-6 text-center text-gray-500"
 							>
 								No requests found for the selected filters.
 							</TableCell>
@@ -176,76 +180,66 @@ export function PurchaseRequestTable({ paginatedData, fetchRequests }: Props) {
 						paginatedData.map((row) => (
 							<TableRow key={row.id} className="divide-cell">
 								<TableCell
-									className="flex cursor-pointer pl-4 font-semibold text-gray-900 hover:underline whitespace-nowrap"
-									onClick={() => {
-										router.visit(`/purchase-request/details/${row.id}`);
-									}}
+									className="whitespace-nowrap px-4 font-semibold text-gray-900 cursor-pointer hover:underline"
+									onClick={() => router.visit(`/purchase-request/details/${row.id}`)}
 								>
 									{row.request_id}
-									<ArrowTopRightOnSquareIcon className="ml-1 mt-0.5 h-4 w-4" />
+									<ArrowTopRightOnSquareIcon className="ml-1 mt-0.5 h-4 w-4 inline" />
 								</TableCell>
-								<TableCell className="table-cell whitespace-nowrap">{row.title}</TableCell>
-								<TableCell className="table-cell whitespace-nowrap">
-									{row.project_name ?? '-'}
-								</TableCell>
-								<TableCell className="table-cell whitespace-nowrap">
-									{row.items.length} items
-								</TableCell>
-								<TableCell className="table-cell whitespace-nowrap">
-									{getPriorityBadge(row.priority)}
-								</TableCell>
-								<TableCell className="table-cell whitespace-nowrap">
-									{getStatusBadge(row.status)}
-								</TableCell>
-								<TableCell className="table-cell whitespace-nowrap">
-									{row.created_by ?? '-'}
-								</TableCell>
-								<TableCell className="table-cell whitespace-nowrap">
-									{row.assignee_name?.length ?? '-'}
-								</TableCell>
-								<TableCell className="table-cell whitespace-nowrap">
+
+								<TableCell className="whitespace-nowrap px-4">{row.title}</TableCell>
+								<TableCell className="whitespace-nowrap px-4">{row.project_name ?? '-'}</TableCell>
+								<TableCell className="whitespace-nowrap px-4">{row.items.length} items</TableCell>
+								<TableCell className="whitespace-nowrap px-4">{getPriorityBadge(row.priority)}</TableCell>
+								<TableCell className="whitespace-nowrap px-4">{getStatusBadge(row.status)}</TableCell>
+								<TableCell className="whitespace-nowrap px-4">{row.created_by ?? '-'}</TableCell>
+								<TableCell className="whitespace-nowrap px-4">{row.assignee_name?.length ?? '-'} Assignees</TableCell>
+								<TableCell className="whitespace-nowrap px-4">
 									{moment(row.updated_at).format('DD MMM, YYYY') ?? '-'}
 								</TableCell>
-								<TableCell className="table-cell whitespace-nowrap">
-									{row.status !== 'Draft' ? (
-										!row.work_flow_status ? (
-											<div className="m-auto flex items-center whitespace-nowrap">
-												<CircleDashedIcon className="mr-2 h-4 w-4 text-blue-700" />
-												<span className="text-blue-700">Started</span>
+								<TableCell>
+									{row.status !== 'Draft' ?
+										<>
+											{!row.work_flow_status ? (
+												<div className='m-auto flex items-center'>
+													<CircleDashedIcon className='mr-2 h-4 w-4 text-blue-700' />
+													<span className='text-blue-700'>Started</span>
+												</div>
+											) : (
+												<div className='m-auto flex items-center font-medium'>
+													<CircleCheckIcon className='mr-2 h-4 w-4 text-accent' />
+													<span className='-mt-[1.5px] text-accent'>Approved</span>
+												</div>
+											)}
+										</> :
+										<>
+											<div className='m-auto flex items-center font-medium'>
+												<CircleCheckIcon className='mr-2 h-4 w-4 text-destructive' />
+												<span className='-mt-[1.5px] text-destructive'>Not Started</span>
 											</div>
-										) : (
-											<div className="m-auto flex items-center font-medium whitespace-nowrap">
-												<CircleCheckIcon className="mr-2 h-4 w-4 text-accent" />
-												<span className="-mt-[1.5px] text-accent">Approved</span>
-											</div>
-										)
-									) : (
-										<div className="m-auto flex items-center font-medium whitespace-nowrap">
-											<CircleCheckIcon className="mr-2 h-4 w-4 text-destructive" />
-											<span className="-mt-[1.5px] text-destructive">Not Started</span>
-										</div>
-									)}
+										</>
+									}
 								</TableCell>
-								<TableCell className="m-auto flex items-center space-x-2 whitespace-nowrap">
-									<Buttonxs
-										label={'Edit'}
-										icon={<PencilSquareIcon className={'h-4 w-4'} />}
-										className="bg-secondary text-primary"
-										onClick={() => {
-											router.visit(`/purchase-request/edit/${row.id}`);
-										}}
-									/>
-									<DeleteIconDialog
-										dialogTitle="Delete Material Item"
-										dialogDescription="Are you sure you want to delete this sub category? This action cannot be undone."
-										onConfirm={() => handleDeletePurchaseRequest(row.id)}
-									>
+								<TableCell className="whitespace-nowrap px-4">
+									<div className="flex items-center space-x-2">
 										<Buttonxs
-											label={'Delete'}
-											icon={<Trash2Icon className={'h-4 w-4'} />}
+											label={'Edit'}
+											icon={<PencilSquareIcon className="h-4 w-4" />}
 											className="bg-secondary text-primary"
+											onClick={() => router.visit(`/purchase-request/edit/${row.id}`)}
 										/>
-									</DeleteIconDialog>
+										<DeleteIconDialog
+											dialogTitle="Delete Material Item"
+											dialogDescription="Are you sure you want to delete this request? This action cannot be undone."
+											onConfirm={() => handleDeletePurchaseRequest(row.id)}
+										>
+											<Buttonxs
+												label={'Delete'}
+												icon={<Trash2Icon className="h-4 w-4" />}
+												className="bg-secondary text-primary"
+											/>
+										</DeleteIconDialog>
+									</div>
 								</TableCell>
 							</TableRow>
 						))

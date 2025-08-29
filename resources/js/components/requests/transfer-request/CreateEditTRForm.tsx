@@ -251,7 +251,7 @@ export const CreateEditTRForm: React.FC<Prop> = ({
 					description: p.description ?? '',
 					brand: p.brand ?? '',
 					model: p.model ?? '',
-					uom: p.uom ?? '',
+					uom: p.uom?.name ?? '',
 					required_qty: '',
 					specification_desc: p.specification_desc ?? '',
 				}));
@@ -897,7 +897,9 @@ export const CreateEditTRForm: React.FC<Prop> = ({
 													/>
 												</TableCell>
 											)}
-											<TableCell className='table-cell w-20'>{line?.uom?.name || '-'}</TableCell>
+											<TableCell className='table-cell w-20'>
+												{line?.uom || '-'}
+											</TableCell>
 											<TableCell className='table-cell w-10 text-center'>
 												<Trash2
 													className='h-4 w-4 cursor-pointer text-destructive hover:text-red-700'
